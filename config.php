@@ -19,10 +19,10 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$host = getenv('DB_HOST') ?: 'localhost';
-$port = getenv('DB_PORT') ?: '3306';
+$host = getenv('DB_HOST') ?: 'gateway01.us-east-1.prod.aws.tidbcloud.com';
+$port = getenv('DB_PORT') ?: '4000';
 $db   = getenv('DB_NAME') ?: 'nasigorengcaptain';
-$user = getenv('DB_USER') ?: 'root';
+$user = getenv('DB_USER') ?: '22X3LR2oNceucM4.root';
 $pass = getenv('DB_PASS') ?: '';
 
 $pdoOptions = [
