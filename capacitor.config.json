@@ -1,0 +1,12 @@
+{
+  "appId": "id.nasigorengcaptain.app",
+  "appName": "Nasi Goreng Captain",
+  "webDir": "www",
+  "server": {
+    "url": "https://DOMAIN-KAMU.vercel.app",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

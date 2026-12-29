@@ -1,0 +1,5 @@
+*.sql
+.htaccess
+assets/uploads/.htaccess
+README.md
+capacitor.config.json

@@ -1,0 +1,49 @@
+{
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.7.3"
+    }
+  },
+  "routes": [
+    {
+      "src": "/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+      },
+      "continue": true
+    },
+    {
+      "src": "/admin(?:/.*\\.php|/?)$",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store, private"
+      },
+      "continue": true
+    },
+    {
+      "src": "/sw\\.js$",
+      "headers": {
+        "Cache-Control": "no-cache, max-age=0, must-revalidate"
+      },
+      "dest": "/sw.js"
+    },
+    {
+      "src": "/(robots\\.txt|sitemap\\.xml|manifest\\.json|offline\\.html)$",
+      "dest": "/$1"
+    },
+    {
+      "src": "/(.+\\.(?:css|js|png|jpg|jpeg|webp|gif|svg|ico|woff2?|ttf))$",
+      "headers": {
+        "Cache-Control": "public, max-age=604800, stale-while-revalidate=86400"
+      },
+      "dest": "/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/api/index.php"
+    }
+  ]
+}
