@@ -19,11 +19,24 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$host = getenv('DB_HOST') ?: 'gateway01.us-east-1.prod.aws.tidbcloud.com';
-$port = getenv('DB_PORT') ?: '4000';
-$db   = getenv('DB_NAME') ?: 'nasigorengcaptain';
-$user = getenv('DB_USER') ?: '22X3LR2oNceucM4.root';
-$pass = getenv('DB_PASS') ?: '';
+function env_val(string $key, string $default = '', bool $trim = true): string {
+    $val = getenv($key);
+    if ($val === false || $val === '') {
+        $val = $_ENV[$key] ?? '';
+    }
+    if ($val === '') {
+        $val = $_SERVER[$key] ?? '';
+    }
+    if (!is_string($val)) return $default;
+    $result = $trim ? trim($val) : $val;
+    return $result !== '' ? $result : $default;
+}
+
+$host = env_val('DB_HOST', '127.0.0.1');
+$port = env_val('DB_PORT', $isVercel ? '4000' : '3306');
+$db   = env_val('DB_NAME', 'nasigorengkapten');
+$user = env_val('DB_USER', 'root');
+$pass = env_val('DB_PASS', '', false);
 
 $pdoOptions = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
@@ -31,9 +44,23 @@ $pdoOptions = [
     PDO::ATTR_EMULATE_PREPARES   => false,
 ];
 
-if (getenv('DB_SSL') === 'true') {
-    $pdoOptions[PDO::MYSQL_ATTR_SSL_CA] = getenv('DB_SSL_CA') ?: '/etc/ssl/certs/ca-certificates.crt';
-    $pdoOptions[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = (getenv('DB_SSL_VERIFY') !== 'false');
+$sslMode = strtolower(env_val('DB_SSL', 'false'));
+$isTidb  = stripos($host, 'tidbcloud.com') !== false;
+if ($sslMode === 'true' || $sslMode === '1' || $isTidb) {
+    $caCandidates = array_filter([
+        env_val('DB_SSL_CA', ''),
+        '/etc/ssl/certs/ca-certificates.crt',
+        '/etc/pki/tls/certs/ca-bundle.crt',
+        '/etc/ssl/certs/ca-bundle.crt',
+        '/etc/ssl/cert.pem',
+    ]);
+    foreach ($caCandidates as $caPath) {
+        if (is_file($caPath)) {
+            $pdoOptions[PDO::MYSQL_ATTR_SSL_CA] = $caPath;
+            break;
+        }
+    }
+    $pdoOptions[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = (strtolower(env_val('DB_SSL_VERIFY', 'true')) !== 'false');
 }
 
 try {
@@ -44,7 +71,19 @@ try {
         $pdoOptions
     );
 } catch (PDOException $e) {
-    error_log('Database connection error: ' . $e->getMessage());
+    $diag = sprintf(
+        'host_is_local=%s host_set=%s port=%s db=%s user_set=%s pass_set=%s ssl_env=%s ca=%s vercel_env=%s',
+        in_array(strtolower($host), ['localhost', '127.0.0.1'], true) ? 'yes' : 'no',
+        env_val('DB_HOST') !== '' ? 'yes' : 'no',
+        $port,
+        $db,
+        env_val('DB_USER') !== '' ? 'yes' : 'no',
+        $pass !== '' ? 'yes' : 'no',
+        env_val('DB_SSL', 'unset'),
+        isset($pdoOptions[PDO::MYSQL_ATTR_SSL_CA]) ? 'exists' : 'missing',
+        env_val('VERCEL_ENV', 'unset')
+    );
+    error_log('Database connection error: ' . $e->getMessage() . ' | ' . $diag);
     http_response_code(503);
     if ($isVercel) {
         die('Layanan sedang tidak tersedia. Coba lagi beberapa saat lagi.');
