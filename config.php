@@ -36,7 +36,7 @@ $host = env_val('DB_HOST', 'sql106.infinityfree.com');
 $port = env_val('DB_PORT', $isVercel ? '4000' : '3306');
 $db   = env_val('DB_NAME', 'if0_42524749_nasigorengkapten');
 $user = env_val('DB_USER', 'if0_42524749');
-$pass = env_val('DB_PASS', '', false);
+$pass = env_val('DB_PASS', '2XI9zeziVJNu', false);
 
 $pdoOptions = [
     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
