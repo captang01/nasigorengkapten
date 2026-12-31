@@ -32,10 +32,10 @@ function env_val(string $key, string $default = '', bool $trim = true): string {
     return $result !== '' ? $result : $default;
 }
 
-$host = env_val('DB_HOST', '127.0.0.1');
+$host = env_val('DB_HOST', 'sql106.infinityfree.com');
 $port = env_val('DB_PORT', $isVercel ? '4000' : '3306');
 $db   = env_val('DB_NAME', 'nasigorengkapten');
-$user = env_val('DB_USER', 'root');
+$user = env_val('DB_USER', 'if0_42524749');
 $pass = env_val('DB_PASS', '', false);
 
 $pdoOptions = [
