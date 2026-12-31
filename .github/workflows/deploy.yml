@@ -3,7 +3,7 @@ name: Deploy ke InfinityFree
 on:
   push:
     branches:
-      - main # Ganti ke master jika branch utamamu bernama master
+      - main
 
 jobs:
   web-deploy:
@@ -19,4 +19,4 @@ jobs:
           server: ftpupload.net
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: https://nasigorengkapten.gt.tc/
+          server-dir: /nasigorengkapten.gt.tc/htdocs/
